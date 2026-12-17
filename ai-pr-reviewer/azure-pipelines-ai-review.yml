@@ -1,0 +1,109 @@
+# AI PR review: comments only. It never votes and never merges.
+#
+# SETUP: change the one line marked EDIT below, then follow the README.
+#
+# Normally started by a Build Validation policy (set to Optional) on every push to a pull request.
+# You can also run it by hand: Pipelines > this pipeline > Run pipeline, and enter a pull request number.
+trigger: none
+pr: none
+
+parameters:
+  - name: prId
+    displayName: Pull request number (0 = the pull request that started this run)
+    type: number
+    default: 0
+  - name: dryRun
+    displayName: Dry run - review but do not post comments
+    type: boolean
+    default: false
+  - name: force
+    displayName: Review even if this commit was already reviewed
+    type: boolean
+    default: false
+
+pool:
+  vmImage: ubuntu-latest
+
+resources:
+  repositories:
+    # The repository whose pull requests are reviewed, as PROJECT/REPOSITORY.
+    # Checking it out also gives the pipeline's identity access to it.
+    - repository: reviewed
+      type: git
+      name: YOUR_PROJECT/YOUR_REPOSITORY            # EDIT: for example MyProject/MyService
+    # EXPERIMENTAL, NOT TESTED: reviewing more repositories with this one pipeline. Copy this block once per extra
+    # repository, add the matching checkout step below, and read the README section
+    # "Reviewing several repositories from one pipeline".
+    # - repository: reviewed2
+    #   type: git
+    #   name: YOUR_PROJECT/YOUR_SECOND_REPOSITORY
+    # Optional: keep your own standards in a separate, private repository.
+    # Uncomment this block and the 'checkout: knowledge' step below, then set the pipeline
+    # variable KNOWLEDGE_DIR to  $(Pipeline.Workspace)/knowledge
+    # - repository: knowledge
+    #   type: git
+    #   name: YOUR_PROJECT/YOUR_KNOWLEDGE_REPOSITORY
+
+steps:
+  # The reviewer's own code (this repository). A fixed folder name, so it works whatever you named the repository.
+  - checkout: self
+    path: reviewer
+  # The reviewed repository (see resources above).
+  - checkout: reviewed
+    path: reviewed
+    fetchDepth: 1
+  # - checkout: reviewed2          # experimental: one checkout per extra repository
+  #   path: reviewed2
+  #   fetchDepth: 1
+  # - checkout: knowledge
+  #   path: knowledge
+  #   fetchDepth: 1
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.11'
+
+  - script: python -m pip install -r "$(Pipeline.Workspace)/reviewer/ai-review/requirements.txt"
+    displayName: Install dependencies
+
+  - script: >
+      python "$(Pipeline.Workspace)/reviewer/ai-review/pr-review-with-model.py"
+      --out "$(Build.ArtifactStagingDirectory)/review.json"
+    displayName: AI PR review (comments only)
+    timeoutInMinutes: 15
+    continueOnError: true          # a failed review must never block the PR
+    env:
+      ADO_COLLECTION_URI: $(System.CollectionUri)
+      ADO_PROJECT: $(System.TeamProject)
+      ${{ if eq(parameters.prId, 0) }}:
+        ADO_PR_ID: $(System.PullRequest.PullRequestId)     # started by the branch policy
+      ${{ if ne(parameters.prId, 0) }}:
+        ADO_PR_ID: ${{ parameters.prId }}                  # started by hand for an existing pull request
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+      AZURE_OPENAI_ENDPOINT: $(AZURE_OPENAI_ENDPOINT)
+      AZURE_OPENAI_KEY: $(AZURE_OPENAI_KEY)          # secret variable
+      AZURE_OPENAI_DEPLOYMENT: $(AZURE_OPENAI_DEPLOYMENT)
+      ${{ if eq(parameters.dryRun, true) }}:
+        AI_REVIEW_POST: '0'                                # the dry run parameter wins
+      ${{ if eq(parameters.dryRun, false) }}:
+        AI_REVIEW_POST: $(AI_REVIEW_POST)                  # 1 = post comments, anything else = dry run
+      ${{ if eq(parameters.force, true) }}:
+        AI_REVIEW_FORCE: '1'
+      ${{ if eq(parameters.force, false) }}:
+        AI_REVIEW_FORCE: $(AI_REVIEW_FORCE)                # optional variable
+      # Optional variables. A variable you do not define is ignored and the default applies.
+      AZURE_OPENAI_TEMPERATURE: $(AZURE_OPENAI_TEMPERATURE)   # 'none' for reasoning models
+      AZURE_OPENAI_API_VERSION: $(AZURE_OPENAI_API_VERSION)
+      AZURE_OPENAI_JSON_MODE: $(AZURE_OPENAI_JSON_MODE)       # 0 if the deployment rejects response_format
+      KNOWLEDGE_DIR: $(KNOWLEDGE_DIR)                # optional: folder with your standards (default: next to the script)
+      MAX_CONTEXT_CHARS: $(MAX_CONTEXT_CHARS)        # raise (for example 40000) when you add knowledge files
+      MAX_DIFF_CHARS: $(MAX_DIFF_CHARS)
+      MAX_FILE_CHARS: $(MAX_FILE_CHARS)
+      MAX_INLINE_COMMENTS: $(MAX_INLINE_COMMENTS)
+      AI_REVIEW_INLINE: $(AI_REVIEW_INLINE)          # 0 = put every finding in the summary comment
+      AI_REVIEW_STRICT: $(AI_REVIEW_STRICT)          # 1 = fail the step when the review fails
+
+  - publish: $(Build.ArtifactStagingDirectory)/review.json
+    artifact: review-result
+    condition: always()
+    continueOnError: true

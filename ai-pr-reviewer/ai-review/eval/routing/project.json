@@ -1,0 +1,27 @@
+{
+  "description": "Routing cases for YOUR real knowledge files (the ai-review folder). Add a case whenever you add a document that is scoped with applies_to or triggers.",
+  "knowledge_dir": "../..",
+  "cases": [
+    {
+      "name": "a Java change loads the Java standards",
+      "paths": ["/src/A.java"],
+      "code": "int x = 1;",
+      "must_load": ["standards-java"]
+    },
+    {
+      "name": "a SQL-only change does not load the Java standards",
+      "paths": ["/db/migrations/001.sql"],
+      "code": "ALTER TABLE t ADD c INT;",
+      "must_not_load": ["standards-java"]
+    },
+    {
+      "name": "EXAMPLE: Java code that publishes an event loads the outbox ADR",
+      "skip": true,
+      "skip_reason": "Enable this when you have added adr/014-outbox.md (see knowledge-templates/examples/adr/014-outbox.md)",
+      "paths": ["/src/A.java"],
+      "code": "eventBus.publish(new Evt());",
+      "must_load": ["standards-java", "adr/014-outbox"],
+      "order": ["standards-java", "adr/014-outbox"]
+    }
+  ]
+}

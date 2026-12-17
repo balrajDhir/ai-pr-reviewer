@@ -1,0 +1,226 @@
+{
+  "description": "Routing cases for the shipped example standards (knowledge-templates/examples). They show how language scoping works and are a pattern for your own cases.",
+  "knowledge_dir": "../../knowledge-templates/examples",
+  "cases": [
+    {
+      "name": "a Python change loads the general and Python standards only",
+      "paths": [
+        "/src/app/orders.py"
+      ],
+      "code": "total = price * qty",
+      "must_load": [
+        "standards/general",
+        "standards/python"
+      ],
+      "must_not_load": [
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql",
+        "adr/014-outbox"
+      ],
+      "order": [
+        "standards/general",
+        "standards/python"
+      ]
+    },
+    {
+      "name": "a C# change loads the general and C# standards only",
+      "paths": [
+        "/src/Orders/OrderService.cs"
+      ],
+      "code": "var total = price * qty;",
+      "must_load": [
+        "standards/general",
+        "standards/csharp"
+      ],
+      "must_not_load": [
+        "standards/python",
+        "standards/typescript",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a TypeScript React change loads the general and TypeScript standards only",
+      "paths": [
+        "/web/src/OrderList.tsx"
+      ],
+      "code": "const total = price * qty;",
+      "must_load": [
+        "standards/general",
+        "standards/typescript"
+      ],
+      "must_not_load": [
+        "standards/python",
+        "standards/csharp",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a plain JavaScript change uses the TypeScript and JavaScript standards",
+      "paths": [
+        "/web/server.js"
+      ],
+      "code": "const total = price * qty;",
+      "must_load": [
+        "standards/general",
+        "standards/typescript"
+      ],
+      "must_not_load": [
+        "standards/python",
+        "standards/csharp",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a Go change gets the general standards only",
+      "paths": [
+        "/cmd/main.go"
+      ],
+      "code": "total := price * qty",
+      "must_load": [
+        "standards/general"
+      ],
+      "must_not_load": [
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a SQL change gets the SQL standards and not the general code rules",
+      "paths": [
+        "/db/migrations/001_add_column.sql"
+      ],
+      "code": "ALTER TABLE t ADD c INT;",
+      "must_load": [
+        "standards/sql"
+      ],
+      "must_not_load": [
+        "standards/general",
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a Java change gets none of the example standards (Java has its own file)",
+      "paths": [
+        "/src/Orders.java"
+      ],
+      "code": "int total = price * qty;",
+      "must_not_load": [
+        "standards/general",
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "a documentation-only change loads nothing",
+      "paths": [
+        "/README.md",
+        "/docs/guide.md"
+      ],
+      "code": "",
+      "must_not_load": [
+        "standards/general",
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql",
+        "adr/014-outbox"
+      ]
+    },
+    {
+      "name": "Java code that publishes an event loads the outbox decision, and still no example standards",
+      "paths": [
+        "/src/Pay.java"
+      ],
+      "code": "eventBus.publish(new PaymentDone());",
+      "must_load": [
+        "adr/014-outbox"
+      ],
+      "must_not_load": [
+        "standards/general",
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql"
+      ]
+    },
+    {
+      "name": "a Python and TypeScript change loads both language files once, general first",
+      "paths": [
+        "/api/orders.py",
+        "/web/orders.ts"
+      ],
+      "code": "x = 1",
+      "must_load": [
+        "standards/general",
+        "standards/python",
+        "standards/typescript"
+      ],
+      "must_not_load": [
+        "standards/csharp",
+        "standards/sql",
+        "adr/014-outbox"
+      ],
+      "order": [
+        "standards/general",
+        "standards/python",
+        "standards/typescript"
+      ]
+    },
+    {
+      "name": "a change in three languages still fits the default budget",
+      "paths": [
+        "/a.py",
+        "/b.cs",
+        "/c.ts"
+      ],
+      "code": "x = 1",
+      "must_load": [
+        "standards/general",
+        "standards/python",
+        "standards/csharp",
+        "standards/typescript"
+      ],
+      "must_not_load": [
+        "standards/sql",
+        "adr/014-outbox"
+      ],
+      "max_chars": 24000
+    },
+    {
+      "name": "a change in three languages and SQL: the highest priorities survive a budget sized for general plus Python",
+      "paths": [
+        "/a.py",
+        "/b.cs",
+        "/c.ts",
+        "/d.sql"
+      ],
+      "code": "x = 1",
+      "must_load": [
+        "standards/general",
+        "standards/python"
+      ],
+      "must_not_load": [
+        "standards/csharp",
+        "standards/typescript",
+        "standards/sql"
+      ],
+      "budget_fits": [
+        "standards/general",
+        "standards/python"
+      ]
+    }
+  ]
+}

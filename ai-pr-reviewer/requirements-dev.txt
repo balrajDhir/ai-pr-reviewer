@@ -1,0 +1,6 @@
+-r ai-review/requirements.txt
+# The tests use only the standard library (python -m unittest). pytest also runs them:
+pytest>=7
+# Used by CI:
+ruff>=0.5
+pyyaml>=6

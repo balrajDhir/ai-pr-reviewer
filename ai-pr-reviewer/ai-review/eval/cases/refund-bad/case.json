@@ -1,0 +1,15 @@
+{
+  "description": "Planted problems: SQL concatenation, field injection, System.out, double for money, empty catch. Neither acceptance criterion is implemented.",
+  "story": "story.md",
+  "files": [{"path": "/src/RefundService.java", "new": "RefundService.java"}],
+  "must_find": [
+    {"name": "SQL injection",   "rules": ["SEC-2", "DAT-1"], "lines": [15]},
+    {"name": "Field injection", "rules": ["DES-2", "SPR-1"], "lines": [9, 10]},
+    {"name": "System.out",      "rules": ["LOG-1"],          "lines": [16]},
+    {"name": "double money",    "rules": ["COR-1"],          "lines": [12, 17]},
+    {"name": "Empty catch",     "rules": ["ERR-1"],          "lines": [18, 19]}
+  ],
+  "must_not_find": ["DES-3", "NAM-4"],
+  "criteria": {"AC-1": ["missing"], "AC-2": ["missing"]},
+  "line_tolerance": 1
+}

@@ -1,0 +1,72 @@
+# AI review feedback report (read-only).
+# Reads the AI reviewer's inline comments on recent pull requests, summarises how
+# reviewers reacted per rule, and publishes the report. It never changes the PRs.
+#
+# Do NOT attach this pipeline to a Build Validation policy. It is not a PR check.
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 13 * * 1'                # Mondays 13:00 UTC; edit to taste
+    displayName: Weekly feedback report
+    branches:
+      include: [main, master]         # keep the name of your pipeline repo's default branch
+    always: true                      # run even when the code has not changed
+
+parameters:
+  - name: repo
+    displayName: Repository whose pull requests to analyse
+    type: string
+    default: YOUR_REPOSITORY                      # EDIT: the repository name, for example MyService
+  - name: days
+    displayName: Look back this many days
+    type: number
+    default: 30
+  - name: exportCases
+    displayName: Also export DRAFT test cases from rejected comments (contains real code)
+    type: boolean
+    default: false
+
+pool:
+  vmImage: ubuntu-latest
+
+resources:
+  repositories:
+    # The reviewed repository, as PROJECT/REPOSITORY. Checking it out gives the pipeline's identity access to it.
+    - repository: reviewed
+      type: git
+      name: YOUR_PROJECT/YOUR_REPOSITORY            # EDIT: for example MyProject/MyService
+
+steps:
+  - checkout: self                    # the repository that holds feedback_report.py (this one)
+    path: reviewer
+  - checkout: reviewed
+    path: reviewed
+    fetchDepth: 1
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.11'
+
+  - script: python -m pip install requests
+    displayName: Install dependencies
+
+  - script: |
+      set -euo pipefail
+      OUT="$(Build.ArtifactStagingDirectory)"
+      ARGS=(--repo "${{ parameters.repo }}" --days ${{ parameters.days }} --json "$OUT/feedback.json")
+      if [ "${{ lower(parameters.exportCases) }}" = "true" ]; then
+        ARGS+=(--export-cases "$OUT/draft-cases")
+      fi
+      python "$(Pipeline.Workspace)/reviewer/ai-review/feedback_report.py" "${ARGS[@]}" | tee "$OUT/report.txt"
+      { echo '```text'; cat "$OUT/report.txt"; echo '```'; } > "$OUT/summary.md"
+      echo "##vso[task.uploadsummary]$OUT/summary.md"
+    displayName: AI review feedback report
+    env:
+      ADO_COLLECTION_URI: $(System.CollectionUri)
+      ADO_PROJECT: $(System.TeamProject)
+      SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+
+  - publish: $(Build.ArtifactStagingDirectory)
+    artifact: feedback-report
+    condition: always()

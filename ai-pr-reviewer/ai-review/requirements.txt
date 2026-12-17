@@ -1,0 +1,4 @@
+requests>=2.32
+openai>=1.50
+# Only needed when AZURE_OPENAI_KEY is not set (Entra ID / workload identity auth):
+# azure-identity>=1.17

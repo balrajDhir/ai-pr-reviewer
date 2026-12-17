@@ -1,0 +1,63 @@
+{
+  "description": "Tests the selection rules (status, applies_to, triggers, priority, budget) on the small fixture knowledge base in ./fixture. Keep these passing when you change the loader.",
+  "knowledge_dir": "fixture",
+  "cases": [
+    {
+      "name": "plain Java change in the orders area",
+      "paths": ["/src/orders/RefundService.java"],
+      "code": "int total = a + b;",
+      "must_load": ["standards/security", "standards/java", "architecture/orders"],
+      "must_not_load": ["adr/014-outbox", "standards/sql", "adr/009-old-queue", "adr/030-draft-cache"],
+      "order": ["standards/security", "standards/java", "architecture/orders"]
+    },
+    {
+      "name": "Java code that publishes an event loads the outbox ADR",
+      "paths": ["/src/payments/Pay.java"],
+      "code": "eventBus.publish(new PaymentDone());",
+      "must_load": ["standards/security", "standards/java", "adr/014-outbox"],
+      "must_not_load": ["architecture/orders", "standards/sql"],
+      "order": ["standards/security", "standards/java", "adr/014-outbox"]
+    },
+    {
+      "name": "trigger matching ignores case",
+      "paths": ["/src/payments/Pay.java"],
+      "code": "kafkaTEMPLATE.send(topic, evt);",
+      "must_load": ["adr/014-outbox"]
+    },
+    {
+      "name": "SQL-only change skips the Java documents",
+      "paths": ["/db/migrations/001_add_column.sql"],
+      "code": "ALTER TABLE t ADD c INT;",
+      "must_load": ["standards/security", "standards/sql"],
+      "must_not_load": ["standards/java", "adr/014-outbox", "architecture/orders"]
+    },
+    {
+      "name": "mixed Java and SQL change loads both sets",
+      "paths": ["/src/A.java", "/db/x.sql"],
+      "code": "select 1;",
+      "must_load": ["standards/security", "standards/java", "standards/sql"],
+      "order": ["standards/security", "standards/java", "standards/sql"]
+    },
+    {
+      "name": "a change that matches no scoped document still gets the always-on security rules",
+      "paths": ["/README.txt"],
+      "code": "",
+      "must_load": ["standards/security"],
+      "must_not_load": ["standards/java", "standards/sql", "adr/014-outbox", "architecture/orders"]
+    },
+    {
+      "name": "deprecated and draft documents never load",
+      "paths": ["/src/A.java"],
+      "code": "bus.publish(x);",
+      "must_not_load": ["adr/009-old-queue", "adr/030-draft-cache"]
+    },
+    {
+      "name": "tight budget keeps the highest priority documents",
+      "paths": ["/src/orders/A.java"],
+      "code": "bus.publish(x);",
+      "budget_fits": ["standards/security", "standards/java"],
+      "must_load": ["standards/security", "standards/java"],
+      "must_not_load": ["adr/014-outbox", "architecture/orders"]
+    }
+  ]
+}

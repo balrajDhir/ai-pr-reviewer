@@ -1,0 +1,11 @@
+{
+  "description": "Well written implementation of the same story. Should produce no major findings (false-positive check).",
+  "story": "story.md",
+  "files": [{"path": "/src/RefundService.java", "new": "RefundService.java"}],
+  "must_find": [],
+  "must_not_find": [],
+  "max_major": 0,
+  "ignore_rules": ["TST-1", "TST-2"],
+  "criteria": {"AC-1": ["covered", "partial"], "AC-2": ["covered", "partial"]},
+  "line_tolerance": 1
+}
