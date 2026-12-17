@@ -199,4 +199,4 @@ tests/                             unit tests
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](ai-pr-reviewer/CONTRIBUTING.md). Licensed under the [MIT License](ai-pr-reviewer/LICENSE).
+See [CONTRIBUTING.md](ai-pr-reviewer/CONTRIBUTING.md).
