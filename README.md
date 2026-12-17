@@ -30,7 +30,7 @@ push to a pull request
 
 Start with **[docs/README.md](docs/README.md)**. The pages, in the order to read them:
 
-1. [How it works](docs/01-how-it-works.md): what it does, what it sends, what it never does
+1. [How it works](ai-pr-reviewer/docs/01-how-it-works.md): what it does, what it sends, what it never does
 2. [Prerequisites](docs/02-prerequisites.md): accounts, permissions, tools, cost
 3. [Set up the model](docs/03-model-setup.md): a model deployment and three values
 4. [Try it on your machine](docs/04-try-it-locally.md): review one pull request with nothing posted
