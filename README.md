@@ -28,39 +28,39 @@ push to a pull request
 
 ## Documentation
 
-Start with **[docs/README.md](docs/README.md)**. The pages, in the order to read them:
+Start with **[ai-pr-reviewer/docs/README.md](ai-pr-reviewer/docs/README.md)**. The pages, in the order to read them:
 
 1. [How it works](ai-pr-reviewer/docs/01-how-it-works.md): what it does, what it sends, what it never does
-2. [Prerequisites](docs/02-prerequisites.md): accounts, permissions, tools, cost
-3. [Set up the model](docs/03-model-setup.md): a model deployment and three values
-4. [Try it on your machine](docs/04-try-it-locally.md): review one pull request with nothing posted
-5. [Set up the pipeline](docs/05-set-up-the-pipeline.md): run it on every push
-6. [Write your standards](docs/06-write-your-standards.md): teach it your rules and decisions
-7. [Measure and improve](docs/07-measure-and-improve.md): tests, tuning and reviewer feedback
-8. [Troubleshooting](docs/08-troubleshooting.md) and the [FAQ](docs/faq.md)
+2. [Prerequisites](ai-pr-reviewer/docs/02-prerequisites.md): accounts, permissions, tools, cost
+3. [Set up the model](ai-pr-reviewer/docs/03-model-setup.md): a model deployment and three values
+4. [Try it on your machine](ai-pr-reviewer/docs/04-try-it-locally.md): review one pull request with nothing posted
+5. [Set up the pipeline](ai-pr-reviewer/docs/05-set-up-the-pipeline.md): run it on every push
+6. [Write your standards](ai-pr-reviewer/docs/06-write-your-standards.md): teach it your rules and decisions
+7. [Measure and improve](ai-pr-reviewer/docs/07-measure-and-improve.md): tests, tuning and reviewer feedback
+8. [Troubleshooting](ai-pr-reviewer/docs/08-troubleshooting.md) and the [FAQ](ai-pr-reviewer/docs/faq.md)
 
 ## At a glance: getting it running
 
-1. Create a chat model deployment and note its endpoint, name and key ([page 3](docs/03-model-setup.md)).
+1. Create a chat model deployment and note its endpoint, name and key ([page 3](ai-pr-reviewer/docs/03-model-setup.md)).
 2. Import this repository into Azure Repos and edit one line of `azure-pipelines-ai-review.yml`
-   ([page 5](docs/05-set-up-the-pipeline.md#step-1-import-this-project-into-azure-repos)).
+   ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-1-import-this-project-into-azure-repos)).
 3. Create the pipeline from that file and add four variables, one of them secret
-   ([page 5](docs/05-set-up-the-pipeline.md#step-4-add-the-variables)).
+   ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-4-add-the-variables)).
 4. Give the build identity *Read* and *Contribute to pull requests* on the reviewed repository
-   ([page 5](docs/05-set-up-the-pipeline.md#step-5-give-the-pipeline-access-to-the-reviewed-repository)).
+   ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-5-give-the-pipeline-access-to-the-reviewed-repository)).
 5. Run it by hand on a pull request as a **dry run**, and read the log
-   ([page 5](docs/05-set-up-the-pipeline.md#step-6-first-run-by-hand-as-a-dry-run)).
+   ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-6-first-run-by-hand-as-a-dry-run)).
 6. Add an **Optional** branch policy, then switch posting on
-   ([page 5](docs/05-set-up-the-pipeline.md#step-7-add-the-branch-policy)).
+   ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-7-add-the-branch-policy)).
 
 Prefer to look before you commit to a pipeline? Review a pull request from your own machine first, with nothing
-posted: [page 4](docs/04-try-it-locally.md).
+posted: [page 4](ai-pr-reviewer/docs/04-try-it-locally.md).
 
 ## Make it yours
 
 `ai-review/standards-java.md` is an **example**. Replace or extend it with your own files: one rule per line
 (`- **SEC-1** (major) Never hard-code secrets.`), plus a few front matter lines so that, for example, an events
-decision is used only when the code publishes events. Everything is on [page 6](docs/06-write-your-standards.md), and
+decision is used only when the code publishes events. Everything is on [page 6](ai-pr-reviewer/docs/06-write-your-standards.md), and
 `ai-review/knowledge-templates/` has templates and examples, including starter standards for Python, C#, TypeScript and
 JavaScript, and SQL, and a language-neutral base.
 
@@ -76,7 +76,7 @@ Unit tests run from the repository root. The other tools run from the `ai-review
 | `python eval/run_eval.py` | Scores the reviewer on saved samples with planted problems and clean code | yes (a few cents) |
 | `python feedback_report.py --repo MyRepo` | How reviewers reacted to its comments (`/ai wrong`, `/ai good`) | no |
 
-Details and how to read the results: [page 7](docs/07-measure-and-improve.md).
+Details and how to read the results: [page 7](ai-pr-reviewer/docs/07-measure-and-improve.md).
 
 ## Data handling and security
 
@@ -88,14 +88,14 @@ Details and how to read the results: [page 7](docs/07-measure-and-improve.md).
 * **Treat pull request content as untrusted.** Prompt injection is reduced, not eliminated. Keep the branch policy
   *Optional* and keep humans as the final reviewers.
 * Secret removal is a safety net, not a guarantee. Keep secrets out of source control.
-* Read [SECURITY.md](SECURITY.md) before using this on private code, and check your organization's rules about
+* Read [SECURITY.md](ai-pr-reviewer/SECURITY.md) before using this on private code, and check your organization's rules about
   sending code to a model provider.
 
 ## Limitations
 
 * Azure DevOps pull requests only (not GitHub or GitLab). Azure OpenAI and Azure AI Foundry chat models only.
 * Advisory: a model can miss real issues and can report wrong ones. Measure it on your own code
-  ([page 7](docs/07-measure-and-improve.md)).
+  ([page 7](ai-pr-reviewer/docs/07-measure-and-improve.md)).
 * The standards that are active by default cover Java. Starter standards for Python, C#, TypeScript and JavaScript, SQL and
   a language-neutral base are in `ai-review/knowledge-templates/examples/` to copy and adapt. Their format, scoping and size
   are tested, but they have not yet been measured against a model.
@@ -106,7 +106,7 @@ Details and how to read the results: [page 7](docs/07-measure-and-improve.md).
 ## Reviewing several repositories from one pipeline (experimental, not tested)
 
 > **Caution.** This setup has **not been tested** in this project. The tested setup is **one pipeline per reviewed
-> repository** ([page 5](docs/05-set-up-the-pipeline.md)). Try the steps below on test repositories first, keep
+> repository** ([page 5](ai-pr-reviewer/docs/05-set-up-the-pipeline.md)). Try the steps below on test repositories first, keep
 > `AI_REVIEW_POST` at `0` (dry run) until each repository behaves, and go back to one pipeline per repository if
 > anything surprises you.
 
@@ -161,7 +161,7 @@ which repositories start it.
    **Contribute to pull requests**. To cover all repositories at once, set the same two permissions on the
    *All Repositories* entry at the top of the repository list. That is broader, so only do it if that is what you want.
 4. **Add a branch policy on each repository**, pointing at the same pipeline, set to **Optional**
-   ([page 5, step 7](docs/05-set-up-the-pipeline.md#step-7-add-the-branch-policy)).
+   ([page 5, step 7](ai-pr-reviewer/docs/05-set-up-the-pipeline.md#step-7-add-the-branch-policy)).
 5. **Test each repository by hand with a dry run.** *Run pipeline*, enter a pull request number from that repository and tick
    **Dry run**. The first log line names the repository: `PR 17 '...' in repo 'ServiceB'`. Then set `AI_REVIEW_POST` to
    `1` and check that the comments appear in that repository's pull request.
@@ -175,7 +175,7 @@ which repositories start it.
 * How long many checkouts take on large repositories, and how many runs queue at once on your agents.
 
 If a run says `404 ... pull request was not found`, the pipeline most likely cannot read that repository: recheck steps 2
-and 3 ([Troubleshooting](docs/08-troubleshooting.md#it-cannot-read-the-pull-request)). To go back, remove the extra branch
+and 3 ([Troubleshooting](ai-pr-reviewer/docs/08-troubleshooting.md#it-cannot-read-the-pull-request)). To go back, remove the extra branch
 policies.
 
 ## Repository layout
@@ -199,4 +199,4 @@ tests/                             unit tests
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under the [MIT License](LICENSE).
+See [CONTRIBUTING.md](ai-pr-reviewer/CONTRIBUTING.md). Licensed under the [MIT License](ai-pr-reviewer/LICENSE).
